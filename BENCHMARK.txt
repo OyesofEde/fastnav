@@ -1,0 +1,81 @@
+FastNav benchmark — measured locally, sample HTML files only
+Date: 2026-12-29T07:40:55+00:00
+Method: benchmark_file(path, repeats=50); parse time = median of 50
+parse_html() runs in-process. Token estimate = ceil(chars/4).
+No live browser, no network: these numbers are local parse +
+snapshot size only. Live-browser speed was NOT measured.
+
+file                          raw B   snap B   smaller   ratio  elems  dupes  parse ms    tokens raw->snap
+samples/dashboard.html        88738    10941    87.67%   8.11x    337      8     9.077         22185->2736
+samples/shop.html            131072    22723    82.66%   5.77x    381      9    10.173         32768->5681
+samples/docs.html            125440     8174    93.48%  15.35x    195      1      5.41         31360->2044
+
+With snapshot capped at 60 elements (--limit 60 / max_elements=60),
+the model-facing payload shrinks further:
+  samples/dashboard.html     snapshot=1993B (97.75% smaller, 44.52x) tokens~22185->499
+  samples/shop.html          snapshot=3194B (97.56% smaller, 41.04x) tokens~32768->799
+  samples/docs.html          snapshot=2093B (98.33% smaller, 59.93x) tokens~31360->524
+
+Action-plan batching example (samples/shop.html):
+  4 actions -> 1 validated plan; round-trips 4 -> 1 (saved 3)
+
+Reading the numbers: the win vs screenshot/full-DOM navigation is
+(1) the model reads the snapshot column instead of the raw column
+every step, (2) N actions become 1 plan instead of N observe-act
+cycles, (3) cached selectors skip re-resolution, and (4) wait-for-
+stable replaces fixed sleeps. Parse cost itself is single-digit ms.
+
+Raw benchmark JSON:
+[
+  {
+    "file": "samples/dashboard.html",
+    "repeats": 50,
+    "parse_ms_median": 9.077,
+    "parse_ms_min": 8.567,
+    "parse_ms_mean": 12.955,
+    "raw_bytes": 88738,
+    "snapshot_bytes": 10941,
+    "snapshot_chars": 10941,
+    "compression_pct": 87.67,
+    "size_ratio": 8.11,
+    "est_tokens_raw": 22185,
+    "est_tokens_snapshot": 2736,
+    "elements": 337,
+    "duplicates_removed": 8,
+    "hidden_skipped": 0
+  },
+  {
+    "file": "samples/shop.html",
+    "repeats": 50,
+    "parse_ms_median": 10.173,
+    "parse_ms_min": 8.13,
+    "parse_ms_mean": 14.156,
+    "raw_bytes": 131072,
+    "snapshot_bytes": 22723,
+    "snapshot_chars": 22723,
+    "compression_pct": 82.66,
+    "size_ratio": 5.77,
+    "est_tokens_raw": 32768,
+    "est_tokens_snapshot": 5681,
+    "elements": 381,
+    "duplicates_removed": 9,
+    "hidden_skipped": 0
+  },
+  {
+    "file": "samples/docs.html",
+    "repeats": 50,
+    "parse_ms_median": 5.41,
+    "parse_ms_min": 4.267,
+    "parse_ms_mean": 19.726,
+    "raw_bytes": 125440,
+    "snapshot_bytes": 8174,
+    "snapshot_chars": 8174,
+    "compression_pct": 93.48,
+    "size_ratio": 15.35,
+    "est_tokens_raw": 31360,
+    "est_tokens_snapshot": 2044,
+    "elements": 195,
+    "duplicates_removed": 1,
+    "hidden_skipped": 0
+  }
+]

@@ -1,0 +1,19 @@
+FastNav v2 benchmark — local execution, sample pages, 2026-12-29
+Method: median parse of 50; tokens = ceil(chars/4). 10-step loop model:
+before = full snapshot every step; after = compact first look + diff x9
+(one element added per step). No live browser claimed.
+
+dashboard: raw 88738B, full snap 10941B/2736tok, compact 8359B/2090tok
+  (-23.6%), diff next step 70B/18tok, find 126B/32tok,
+  10-step tokens 27360 -> 2252 (-91.8%), parse median 8.62ms
+shop: raw 131072B, full 22723B/5681tok, compact 19785B/4947tok (-12.9%),
+  diff 70B/18tok, find 58B/15tok, 10-step 56810 -> 5109 (-91.0%),
+  parse median 8.29ms
+docs: raw 125440B, full 8174B/2044tok, compact 6331B/1583tok (-22.5%),
+  diff 70B/18tok, find 109B/28tok, 10-step 20440 -> 1745 (-91.5%),
+  parse median 4.34ms
+
+observe() ranked candidates: 0.279ms/call (shop, 381 elems)
+ActionCache replay: 0.019ms/call, 0 model calls on hit;
+  signature drift -> invalidate + self-heal signal (tested)
+Tests: 36/36 pass (27 v1 + 9 v2)
