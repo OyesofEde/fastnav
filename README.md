@@ -1,5 +1,7 @@
 # FastNav
 
+Built for **Muse**.
+
 Faster browser/PC navigation for AI agents. Instead of feeding the AI a screenshot or the full page DOM every step, FastNav feeds it a tiny indexed list of actionable elements (`@e1`, `@e2`, …), then batches its actions into one validated plan. Smaller context + fewer round-trips = faster navigation.
 
 Rust, zero dependencies. Local only: reads HTML files/strings, no live browser, no network, no clicking, no signing, no payment. A browser executor can consume the plan JSON; FastNav is the fast "eyes + planner" layer.
@@ -109,3 +111,7 @@ let r = wait_for_stable(&[0.0, 120.0, 240.0], 400.0, 300.0, 10000.0).unwrap();
 - Selectors are best-effort (`#id`, `tag[name=…]`, `a[href=…]`, `tag:nth-of-type(n)`); a live executor should verify by signature before acting.
 - Very dense pages still produce many elements — use `--limit` / `max_elements` to cap the snapshot.
 - The mini regex engine covers literals, `. ^ $ [class] \d\w\s`, groups, alternation and `* + ? {m,n}` with m,n ≤ 1 expansions; exotic patterns return an error instead of guessing.
+
+## Tags
+
+`ai` · `muse` · `skills` · `browser-agent` · `rust`
