@@ -1,0 +1,38 @@
+FastNav Rust rewrite benchmark — measured locally, sample HTML files only
+Date: 2026-12-29T08:17Z
+Method: same benchmark as Python (benchmark_file / CLI benchmark), median
+parse of 500 runs in-process, release build (opt-level 3, LTO). Python
+numbers re-measured same machine, same session. Token estimate =
+ceil(chars/4). No live browser, no network: local parse + snapshot size
+only. Live-browser speed was NOT measured.
+
+PARITY: snapshot text, snapshot --json, stats and plan output are
+byte-identical between Rust and Python on all three sample pages
+(diff = 0 lines), including element signatures (same SHA-256 basis).
+Compression/elements/dupes/tokens below are therefore identical;
+only parse time changes.
+
+file                    raw B   snap B   smaller   ratio  elems  Python ms   Rust ms   speedup
+samples/dashboard.html  88738   10941    87.67%    8.11x  337    9.022       1.089     8.3x
+samples/shop.html       131072  22723    82.66%    5.77x  381    8.611       1.385     6.2x
+samples/docs.html       125440  8174     93.48%    15.35x 195    4.482       0.736     6.1x
+
+Tokens raw->snapshot (unchanged): dashboard 22185->2736,
+shop 32768->5681, docs 31360->2044.
+
+v2 metrics (cargo run --release --example bench_v2; sizes identical to
+Python BENCHMARK-V2.txt):
+dashboard: compact 8359B/2090tok (-23.6%), diff 70B/18tok,
+  10-step tokens 27360 -> 2252 (-91.8%)
+shop:      compact 19785B/4947tok (-12.9%), diff 70B/18tok,
+  10-step tokens 56810 -> 5109 (-91.0%)
+docs:      compact 6331B/1583tok (-22.6%), diff 70B/18tok,
+  10-step tokens 20440 -> 1745 (-91.5%)
+observe():          Rust 0.029ms/call vs Python 0.273ms/call (9.4x,
+                    shop, 381 elems, 2000 calls)
+ActionCache replay: Rust 0.012ms/call vs Python 0.020ms/call (1.7x,
+                    2000 calls, 0 model calls on hit)
+
+Tests: 36/36 pass (cargo test --release), ported 1:1 from the Python
+suite (27 v1 + 9 v2).
+Binary: target/release/fastnav ~572 KB stripped, zero dependencies.

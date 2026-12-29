@@ -1,0 +1,16 @@
+[package]
+name = "fastnav"
+version = "2.0.0"
+edition = "2021"
+description = "Compact element snapshots + batched, safety-gated action plans for AI browser agents"
+license = "MIT"
+
+# Zero dependencies: HTML parsing, JSON, SHA-256 and the small regex
+# engine used by find_elements are implemented in src/lib.rs, mirroring
+# the Python version's stdlib-only property.
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

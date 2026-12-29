@@ -1,7 +1,9 @@
 # FastNav — Architecture
 
-A local, stdlib-only Python tool that makes browser/PC navigation faster for an
-AI agent the way Skyvern-style systems do: **don't send the model a screenshot
+A local, zero-dependency Rust tool that makes browser/PC navigation faster
+for an
+AI agent the way Skyvern-style systems do (originally stdlib-only Python,
+rewritten in Rust with identical output): **don't send the model a screenshot
 or the full DOM — send it a tiny, indexed list of the things it can act on,
 then batch its actions into one validated plan.**
 
@@ -49,13 +51,13 @@ Three independent speed wins, each measurable on its own:
 | Component | Responsibility | Key API |
 |---|---|---|
 | Parser | HTML → filtered, deduped, indexed elements | `parse_html(html) -> Snapshot` |
-| Snapshot | Render compact text / JSON, size & token stats | `Snapshot.render()`, `.stats()`, `.to_dict()` |
-| Selector cache | Persist ref/signature → selector in JSON; reuse or invalidate | `SelectorCache.remember/lookup_ref/invalidate/resolve` |
+| Snapshot | Render compact text / JSON, size & token stats | `Snapshot::render()`, `.stats()`, `.to_json()` |
+| Selector cache | Persist ref/signature → selector in JSON; reuse or invalidate | `SelectorCache::remember/lookup_ref/invalidate/resolve` |
 | Plan builder | Intents (click/fill/wait/extract by ref or text) → validated batched plan | `build_plan(intents, snapshot)` |
-| Safety gate | Refuse payment/signing/credential/seed/private-key steps | `check_safety(...)` raises `SafetyError` |
+| Safety gate | Refuse payment/signing/credential/seed/private-key steps | `check_safety(...)` returns `Error::Safety` |
 | Wait logic | Pure function: stable yet? how long more to wait? | `wait_for_stable(timestamps, now, ...)` |
 | Benchmark | Parse time + sizes over local HTML files | `benchmark_file(path)`, CLI `benchmark` |
-| CLI | `snapshot`, `stats`, `plan`, `benchmark` subcommands | `python3 fastnav.py ...` |
+| CLI | `snapshot`, `stats`, `plan`, `benchmark` subcommands | `fastnav ...` (cargo build --release) |
 
 ## Boundaries
 
@@ -65,8 +67,8 @@ Three independent speed wins, each measurable on its own:
   fetching, clicking, typing, screenshots, cookies/sessions, credentials.
   An executor can consume the plan JSON later; this tool never touches a
   live page, so it cannot leak a session or submit anything.
-- **Dependencies:** Python 3 standard library only (`html.parser`, `json`,
-  `hashlib`, `re`, `argparse`, `time`, `statistics`, `dataclasses`).
+- **Dependencies:** none. HTML parsing, JSON, SHA-256 and the mini regex
+  engine are implemented in `src/lib.rs` (Rust standard library only).
   Nothing to install, nothing to supply-chain-audit.
 
 ## Trust boundaries
